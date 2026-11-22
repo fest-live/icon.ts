@@ -43,11 +43,11 @@
     },
     "dependencies": {
         "@phosphor-icons/core": ">=2.1.1",
-        "@fest-lib/object": "github:fest-live/object.ts#main",
-        "@fest-lib/core": "github:fest-live/core.ts#main",
-        "@fest-lib/dom": "github:fest-live/dom.ts#main",
-        "@fest-lib/lure": "github:fest-live/lur.e#main",
-        "@fest-lib/style-lib": "github:fest-live/style.ts#main"
+        "@fest-lib/object": ">=0.1.0",
+        "@fest-lib/core": ">=0.1.0",
+        "@fest-lib/dom": ">=0.1.0",
+        "@fest-lib/lure": ">=0.1.0",
+        "@fest-lib/style-lib": ">=0.1.0"
     },
     "peerDependencies": {
         "@fest-lib/core": ">=0.1.0",
