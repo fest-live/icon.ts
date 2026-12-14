@@ -1,0 +1,1 @@
+export { t as cacheRasterIcon, n as cacheVectorIcon, r as clearAllCache, i as getCacheStats, a as getCachedRasterIcon, o as getCachedVectorIcon, s as hasRasterIcon, c as hasVectorIcon, l as initOPFSCache, u as isOPFSSupported, d as readCachedVectorSvg, f as removeRasterIcon, p as removeVectorIcon, m as validateAndCleanCache } from "./OPFSCache-B2VGfQL0.js";

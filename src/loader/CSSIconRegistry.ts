@@ -1,3 +1,4 @@
+import { afterYield } from "@fest-lib/core";
 import { supportsConstructableStylesheet } from "@fest-lib/style-lib";
 import { isBundledPhosphorDuotone } from "./phosphor-bundled-duotone";
 
@@ -402,7 +403,7 @@ const flushPendingRules = () => {
 const scheduleFlush = () => {
     if (flushScheduled) return;
     flushScheduled = true;
-    scheduler?.yield?.()?.then?.(flushPendingRules);
+    afterYield(flushPendingRules);
 };
 
 /**
@@ -564,7 +565,7 @@ if (typeof document !== "undefined" && typeof window !== "undefined") {
     loadRegistryState();
 
     // Initialize stylesheet on next tick to ensure DOM is ready
-    scheduler?.yield?.()?.then?.(() => {
+    afterYield(() => {
         ensureStyleSheet();
 
         // Listen for page visibility changes to reinitialize if needed

@@ -1,4 +1,11 @@
 import { UIPhosphorIcon } from "./loader/Phosphor";
+
+/* WHY: side-effect — register the runtime diagnostics so an app (or an agent)
+ * can inspect the OPFS icon cache. */
+import { installIconDiagnostics } from "./runtime/diagnostics";
+installIconDiagnostics();
+export * from "./runtime/diagnostics";
+
 export default UIPhosphorIcon;
 export { UIPhosphorIcon };
 

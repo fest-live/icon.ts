@@ -18,14 +18,31 @@ export { FALLBACK_ICON_DATA_URL };
 
 //
 //import * as icons from "lucide";
-export const iconMap = new Map<string, Promise<string>>();
 
-// Minimal caches - only for in-flight operations, not long-term storage
-// CSS stylesheet handles the actual caching via attribute selectors
-export const resolvedUrlCache = new Map<string, string>();
-export const imageElementCache = new Map<string, Promise<HTMLImageElement>>();
-/** PERF: decoded SVG data URLs. Survives iconMap clears of in-flight keys only when filled. */
-const vectorDataUrlCache = new Map<string, string>();
+/*
+ * PERF: every cache below is an LRU with a cap.
+ *
+ * WHY: these used to be plain `Map`s that only grew. `imageElementCache` holds
+ * DECODED bitmaps — a 512×512 RGBA image is ~1 MB, so a long session with a
+ * few hundred icons held hundreds of megabytes and slowed the whole system
+ * down long before anything looked wrong.
+ *
+ * INVARIANT: the caps are sized by what the entry costs, not by how many
+ * entries there are — a decoded bitmap is far more expensive than a URL string.
+ */
+import { LruCache } from "./LruCache";
+
+/** In-flight resolutions. Bounded by how many icons can be resolving at once. */
+export const iconMap = new LruCache<string, Promise<string>>(256);
+
+/** URL → resolved URL. Cheap strings — the largest cap. */
+export const resolvedUrlCache = new LruCache<string, string>(1024);
+
+/** DECODED images — the expensive one, so the smallest cap. */
+export const imageElementCache = new LruCache<string, Promise<HTMLImageElement>>(64);
+
+/** Decoded SVG data URLs (a few KB each). */
+const vectorDataUrlCache = new LruCache<string, string>(256);
 
 // Re-export registry functions for external use
 export { registerIconRule, hasIconRule } from "./CSSIconRegistry";
