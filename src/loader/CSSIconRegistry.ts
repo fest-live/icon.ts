@@ -281,7 +281,7 @@ export const ensureStyleSheet = (): CSSStyleSheet | null => {
             styleElement = document.createElement("style");
             styleElement.setAttribute("data-icon-registry", "true");
             const head = document.head || document.documentElement;
-            head.moveBefore(styleElement, head.firstChild);
+            head.insertBefore(styleElement, head.firstChild);
         }
         iconStyleSheet = styleElement.sheet;
         if (!iconStyleSheet) return null;
