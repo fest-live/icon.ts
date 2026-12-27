@@ -1,4 +1,4 @@
-import { loadInlineStyle } from "@fest-lib/style-lib";
+import { ensureAdoptedSheetContent, loadAsAdopted, loadInlineStyle } from "@fest-lib/style-lib";
 import { FALLBACK_ICON_DATA_URL } from "./fallback-icon-data-url";
 import {
     ensureMaskValue,
@@ -21,8 +21,49 @@ import { PHOSPHOR_DUOTONE_STATIC } from "./generated/phosphor-duotone-known";
 // @ts-ignore – Vite inline import
 import styles from "./Phosphor.scss?inline";
 
+let phosphorHostSheet: CSSStyleSheet | null | undefined;
+
+/**
+ * WHY: Phosphor host CSS is ~1.4 MB. Cloning it into every icon shadow root
+ * (hundreds in long Explorer lists) blocked the WebView for seconds. Share one
+ * constructable sheet via adoptedStyleSheets and keep inline only as fallback.
+ */
+const getPhosphorHostSheet = (): CSSStyleSheet | null => {
+    if (phosphorHostSheet !== undefined) return phosphorHostSheet;
+    phosphorHostSheet = null;
+    try {
+        const sheet = loadAsAdopted(styles, "") as CSSStyleSheet | null;
+        if (sheet && typeof sheet.replaceSync === "function") {
+            ensureAdoptedSheetContent(sheet, styles);
+            try {
+                if (sheet.cssRules?.length) phosphorHostSheet = sheet;
+            } catch {
+                /* treat as unavailable */
+            }
+        }
+    } catch {
+        phosphorHostSheet = null;
+    }
+    return phosphorHostSheet;
+};
+
 const attachPhosphorHostStyle = (root: ShadowRoot | null | undefined): void => {
-    if (!root || root.querySelector("style[data-ui-phosphor-icon]")) return;
+    if (!root) return;
+    const sheet = getPhosphorHostSheet();
+    if (sheet) {
+        const host = root as ShadowRoot & { adoptedStyleSheets?: CSSStyleSheet[] };
+        try {
+            const current = Array.from(host.adoptedStyleSheets || []);
+            if (!current.includes(sheet)) {
+                host.adoptedStyleSheets = [...current, sheet];
+            }
+            root.querySelector("style[data-ui-phosphor-icon]")?.remove();
+            return;
+        } catch {
+            /* fall through to inline style */
+        }
+    }
+    if (root.querySelector("style[data-ui-phosphor-icon]")) return;
     const node = loadInlineStyle(styles, root, "") as HTMLStyleElement | null;
     node?.setAttribute?.("data-ui-phosphor-icon", "true");
 };
