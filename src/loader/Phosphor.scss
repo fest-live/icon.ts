@@ -236,12 +236,10 @@
     :host(ui-icon[data-launcher-icon][data-icon-bitmap-mode="colored"]) img.ui-icon-bitmap,
     :host([data-launcher-icon][data-icon-bitmap-mode="color"]) img.ui-icon-bitmap,
     :host(ui-icon[data-launcher-icon][data-icon-bitmap-mode="color"]) img.ui-icon-bitmap {
-        /* WHY: Android adaptive bitmaps pad ~18% — scale so chrome/edge logos fill the plate. */
+        /* WHY: the tile plate owns scale (`--sd-item-icon-scale`); inner zoom double-scaled icons. */
         object-fit: cover;
         inline-size: 100%;
         block-size: 100%;
-        transform: scale(1.32);
-        transform-origin: center;
     }
 
     :host([data-icon-bitmap][data-icon-bitmap-mode="masked"])::before,
